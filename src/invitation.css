@@ -1,0 +1,78 @@
+@import url("https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Rozha+One&display=swap");
+
+.inv-page { min-height: 100vh; min-height: 100dvh; padding: 24px 16px 60px; color: #fbeed2; position: relative; overflow: hidden;
+  font-family: "Mukta", "Noto Sans Devanagari", sans-serif;
+  background: radial-gradient(circle at 50% 0, #8a1c36, #2a040f 900px) #2a040f; }
+body { margin: 0; }
+.inv-page * { box-sizing: border-box; }
+.inv-center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.inv-wrap { max-width: 520px; margin: 0 auto; position: relative; z-index: 1; }
+.inv-card { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 1414; border-radius: 10px; box-shadow: 0 25px 60px rgba(0,0,0,.55); }
+.inv-reveal { animation: inv-rise 1s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes inv-rise { from { opacity: 0; transform: translateY(50px) scale(.94); } }
+
+.inv-envelope { position: relative; width: min(420px, 92vw); aspect-ratio: 4 / 3; border: 2px solid #d9ad52; border-radius: 12px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(160deg, #a52a45, #6b1228); box-shadow: 0 30px 70px rgba(0,0,0,.6); z-index: 1; animation: inv-float 4s ease-in-out infinite; }
+.inv-flap { position: absolute; inset: 0 0 45% 0; background: linear-gradient(#b93552, #8a1c36); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.inv-seal { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 4px;
+  font: 30px "Rozha One", serif; color: #4a0a1a; background: radial-gradient(circle at 35% 30%, #ffe7ad, #c18a2c); box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+.inv-seal small { font-size: 18px; }
+.inv-to { position: absolute; left: 12px; right: 12px; bottom: 16px; text-align: center; color: #ffe9bd; font: 24px "Rozha One", serif; overflow-wrap: anywhere; }
+.inv-to small { display: block; font: 14px "Mukta", sans-serif; opacity: .75; }
+.inv-hint { margin-top: 28px; letter-spacing: .03em; animation: inv-pulse 2s infinite; z-index: 1; }
+@keyframes inv-float { 50% { transform: translateY(-10px); } }
+@keyframes inv-pulse { 50% { opacity: .45; } }
+
+.inv-petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.inv-petals i { position: absolute; top: -20px; width: 12px; height: 16px; border-radius: 80% 0; background: #f4a125; opacity: .7; animation: inv-fall linear infinite; }
+.inv-petals i:nth-child(3n) { background: #e8506e; }
+@keyframes inv-fall { to { transform: translate(60px, 110vh) rotate(540deg); } }
+
+.inv-section { text-align: center; margin-top: 48px; }
+.inv-heading { font: 28px "Rozha One", serif; color: #f3cd7a; margin: 0 0 14px; }
+.inv-place { margin: 0 0 4px; font-size: 18px; }
+.inv-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.inv-count div { border: 1px solid rgba(243,205,122,.5); border-radius: 60px 60px 10px 10px; padding: 18px 4px 10px; background: rgba(255,255,255,.05); }
+.inv-count strong { display: block; font: 32px "Rozha One", serif; font-variant-numeric: tabular-nums; }
+.inv-count span { font-size: 13px; opacity: .8; }
+
+.inv-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.inv-btn { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 140px; min-height: 48px; padding: 8px 18px; border-radius: 40px; border: 1px solid #d9ad52;
+  background: transparent; color: #fbeed2; font: 600 16px "Mukta", sans-serif; text-decoration: none; cursor: pointer; transition: transform .2s, filter .2s; }
+.inv-btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+.inv-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+.inv-btn.gold { background: linear-gradient(120deg, #f6d68a, #c8912f); color: #3f0716; border: 0; }
+.inv-page button:focus-visible, .inv-page a:focus-visible { outline: 3px solid #ffd36b; outline-offset: 3px; }
+
+.inv-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.inv-gallery button { padding: 0; border: 2px solid #d9ad52; border-radius: 80px 80px 8px 8px; overflow: hidden; aspect-ratio: 3 / 4; cursor: zoom-in; background: #3f0716; }
+.inv-gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.inv-gallery button:hover img { transform: scale(1.08); }
+.inv-lightbox { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(20,2,7,.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.inv-lightbox img { max-width: 92vw; max-height: 90vh; border-radius: 8px; }
+.inv-lightbox button { position: absolute; top: 12px; right: 18px; background: none; border: 0; color: #fff; font-size: 40px; cursor: pointer; }
+
+.inv-admin { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: start; }
+.inv-full { grid-column: 1 / -1; }
+.inv-panel { background: #fffaf0; color: #3d2a24; border-radius: 18px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 12px; }
+.inv-panel h2 { font: 26px "Rozha One", serif; color: #6b1228; margin: 0; }
+.inv-panel h3 { font-weight: 600; font-size: 17px; margin: 8px 0 0; color: #6b1228; }
+.inv-panel label { font-weight: 600; font-size: 14px; }
+.inv-panel input, .inv-panel textarea { display: block; width: 100%; margin-top: 4px; padding: 10px 14px; border: 1px solid #d8c6a4; border-radius: 10px; background: #fff; font: 400 16px "Mukta", sans-serif; color: #3d2a24; }
+.inv-panel .inv-btn { color: #6b1228; flex-grow: 1; flex-basis: auto; }
+.inv-panel .inv-btn.gold { color: #3f0716; }
+.inv-panel .inv-btn.solid { background: #6b1228; color: #fff; }
+.inv-login { width: min(360px, 100%); text-align: center; }
+.inv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.inv-between { justify-content: space-between; }
+.inv-small { padding: 6px 12px; border-radius: 20px; border: 1px solid #c8a45e; background: #fff; color: #6b1228; cursor: pointer; font: 600 14px "Mukta", sans-serif; }
+.inv-note { font-size: 13px; opacity: .7; margin: 0; }
+.inv-guest { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid #ecdfc4; padding-top: 10px; overflow-wrap: anywhere; }
+.inv-guest span { display: block; font-size: 13px; opacity: .75; }
+.inv-check { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.inv-check figure { margin: 0; font-size: 12px; text-align: center; }
+.inv-check img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.inv-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #fbeed2; color: #3f0716; padding: 10px 22px; border-radius: 30px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 30; }
+
+@media (max-width: 800px) { .inv-admin { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .inv-page *, .inv-reveal { animation: none !important; transition: none !important; } .inv-petals { display: none; } }

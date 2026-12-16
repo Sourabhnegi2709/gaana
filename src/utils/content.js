@@ -1,4 +1,4 @@
-export const ADMIN_PASSWORD = "wedding2027"; // Change this password
+export const ADMIN_PASSWORD = "2027"; // Change this password
 
 export const WEDDING_DETAILS = {
   groom: "आयू",

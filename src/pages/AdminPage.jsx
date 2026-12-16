@@ -1,181 +1,219 @@
-import { useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WeddingCard from "../components/WeddingCard";
 import { ADMIN_PASSWORD } from "../constants";
-import { downloadInvitationPdf } from "../utils/createInvitationPdf";
+import { artworkPages, downloadInvitationPdf } from "../utils/createInvitationPdf";
+import { copyText, downloadFile, inviteLink, whatsappUrl } from "../utils/invite";
+
+const STORE = "wedding-guests";
+
+function loadGuests() {
+  try {
+    return JSON.parse(localStorage.getItem(STORE)) || [];
+  } catch {
+    return [];
+  }
+}
+
+// Shows each artwork's real size, so blurry source images are easy to spot
+function ArtworkCheck() {
+  const [sizes, setSizes] = useState({});
+  return (
+    <div className="inv-check">
+      {artworkPages.map((src, i) => {
+        const s = sizes[i];
+        return (
+          <figure key={src}>
+            <img
+              src={src}
+              alt={`Artwork ${i + 1}`}
+              onLoad={({ target }) =>
+                setSizes((old) => ({ ...old, [i]: [target.naturalWidth, target.naturalHeight] }))
+              }
+            />
+            <figcaption>
+              {i + 1}.jpeg {s && `${s[0]}×${s[1]}`}
+              <br />
+              {s && (Math.min(...s) >= 1600 ? "✅ Sharp" : "⚠️ Low for print")}
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function AdminPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => sessionStorage.getItem("wedding-admin") === "1");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
-  const [generatedLink, setGeneratedLink] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
-
-  const cardRef = useRef(null);
+  const [bulk, setBulk] = useState("");
+  const [search, setSearch] = useState("");
+  const [guests, setGuests] = useState(loadGuests);
+  const [busy, setBusy] = useState("");
+  const [toast, setToast] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-    } else {
-      alert("Incorrect password");
-    }
-  };
-
-  const generatePDF = async () => {
-    if (!name.trim()) {
-      alert("Please enter guest name");
-      return;
-    }
-
-    setIsGenerating(true);
-
+  useEffect(() => {
     try {
-      await downloadInvitationPdf(cardRef.current, name);
-    } catch (err) {
-      console.error("Failed to generate invitation PDF", err);
-      alert("Failed to generate PDF");
-    } finally {
-      setIsGenerating(false);
+      localStorage.setItem(STORE, JSON.stringify(guests));
+    } catch {
+      /* storage blocked: the list lasts until the page closes */
     }
-  };
+  }, [guests]);
 
-  const generateLink = () => {
-    if (!name.trim()) {
-      alert("Please enter guest name");
-      return;
-    }
+  useEffect(() => {
+    if (!toast) return;
+    const id = setTimeout(() => setToast(""), 2500);
+    return () => clearTimeout(id);
+  }, [toast]);
 
-    const params = new URLSearchParams({
-      name: name.trim(),
-      address: address.trim(),
+  const addGuests = (list) =>
+    setGuests((old) => {
+      const key = (g) => `${g.name}|${g.address}`;
+      const seen = new Set(old.map(key));
+      const fresh = list.filter((g) => !seen.has(key(g)) && seen.add(key(g)));
+      return [...fresh, ...old];
     });
 
-    const link = `${window.location.origin}/card?${params.toString()}`;
-    setGeneratedLink(link);
+  const current = () => {
+    const guest = { name: name.trim(), address: address.trim() };
+    if (!guest.name) setToast("Please enter guest name");
+    return guest.name ? guest : null;
   };
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(generatedLink);
-    alert("Link copied to clipboard!");
+  const download = async (guest) => {
+    if (!guest) return;
+    setBusy(guest.name);
+    try {
+      await downloadInvitationPdf(guest);
+      addGuests([guest]);
+    } catch (error) {
+      console.error(error);
+      setToast("Failed to generate PDF");
+    } finally {
+      setBusy("");
+    }
   };
 
-  // Login Screen
+  const copyLink = async (guest) => {
+    if (!guest) return;
+    addGuests([guest]);
+    if (await copyText(inviteLink(guest.name, guest.address))) setToast("Link copied");
+  };
+
+  const sendWhatsApp = (guest) => {
+    if (!guest) return;
+    addGuests([guest]);
+    window.open(whatsappUrl(guest.name, inviteLink(guest.name, guest.address)), "_blank", "noopener");
+  };
+
+  const addBulk = () => {
+    const list = bulk
+      .split("\n")
+      .map((line) => {
+        const [n, ...rest] = line.split("|");
+        return { name: n.trim(), address: rest.join("|").trim() };
+      })
+      .filter((g) => g.name);
+    addGuests(list);
+    setBulk("");
+    setToast(`${list.length} guest(s) added`);
+  };
+
+  const exportCsv = () => {
+    // a leading = + - @ would run as a formula in Excel
+    const cell = (v) => `"${v.replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+    const rows = guests.map((g) => [g.name, g.address, inviteLink(g.name, g.address)].map(cell).join(","));
+    downloadFile("﻿" + ["Name,Address,Link", ...rows].join("\r\n"), "text/csv;charset=utf-8", "guests.csv");
+  };
+
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+      <main className="inv-page inv-center">
         <form
-          onSubmit={handleLogin}
-          className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-sm"
+          className="inv-panel inv-login"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (password !== ADMIN_PASSWORD) return setToast("Incorrect password");
+            sessionStorage.setItem("wedding-admin", "1");
+            setIsAuthenticated(true);
+          }}
         >
-          <h2 className="text-2xl font-bold text-center mb-6">Admin Access</h2>
-          <input
-            type="password"
-            placeholder="Enter Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-rose-400"
-          />
-          <button
-            type="submit"
-            className="w-full bg-rose-500 hover:bg-rose-600 text-white py-3 rounded-lg font-medium"
-          >
-            Login
-          </button>
+          <h2>Admin Access</h2>
+          <input type="password" placeholder="Enter Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button className="inv-btn gold" type="submit">Login</button>
+          {toast && <p role="alert">{toast}</p>}
         </form>
-      </div>
+      </main>
     );
   }
 
+  const shown = guests.filter((g) => `${g.name} ${g.address}`.toLowerCase().includes(search.toLowerCase()));
+
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-800">Generate Invitation</h1>
-          <button
-            onClick={() => navigate("/")}
-            className="text-sm text-rose-500 hover:underline"
-          >
-            View Card →
-          </button>
+    <main className="inv-page">
+      <div className="inv-admin">
+        <div className="inv-panel">
+          <div className="inv-row inv-between">
+            <h2>Generate Invitation</h2>
+            <button className="inv-small" onClick={() => navigate(name.trim() ? inviteLink(name, address).replace(window.location.origin, "") : "/")}>
+              View Card →
+            </button>
+          </div>
+          <label>Guest Name *
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. श्री एवं श्रीमती शर्मा" maxLength={60} />
+          </label>
+          <label>Address
+            <textarea rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House No, Street, City, Pincode" maxLength={160} />
+          </label>
+          <div className="inv-row">
+            <button className="inv-btn gold" disabled={!!busy} onClick={() => download(current())}>
+              {busy ? "Generating..." : "Download PDF"}
+            </button>
+            <button className="inv-btn solid" onClick={() => copyLink(current())}>Copy Link</button>
+            <button className="inv-btn solid" onClick={() => sendWhatsApp(current())}>WhatsApp</button>
+          </div>
+
+          <h3>Add many guests</h3>
+          <textarea rows={4} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={"One per line:  Name | Address\nश्री रमेश जोशी | देहरादून\nMr. & Mrs. Verma"} />
+          <button className="inv-btn solid" onClick={addBulk} disabled={!bulk.trim()}>Add to list</button>
+
+          <h3>Photo quality</h3>
+          <ArtworkCheck />
         </div>
 
-        <div className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Guest Name *
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Mr. & Mrs. Sharma"
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-400"
-            />
+        <div>
+          <WeddingCard name={name || "Guest"} address={address} />
+        </div>
+
+        <div className="inv-panel inv-full">
+          <div className="inv-row inv-between">
+            <h3>Guest list ({guests.length})</h3>
+            <div className="inv-row">
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" aria-label="Search guests" />
+              <button className="inv-small" onClick={exportCsv} disabled={!guests.length}>Export CSV</button>
+            </div>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Address
-            </label>
-            <textarea
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="House No, Street, City, Pincode"
-              rows={3}
-              className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-400"
-            />
-          </div>
-
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={generatePDF}
-              disabled={isGenerating}
-              className="flex-1 bg-rose-500 hover:bg-rose-600 disabled:bg-rose-300 text-white py-3 rounded-lg font-medium transition"
-            >
-              {isGenerating ? "Generating..." : "Download PDF"}
-            </button>
-
-            <button
-              onClick={generateLink}
-              className="flex-1 bg-gray-800 hover:bg-gray-900 text-white py-3 rounded-lg font-medium transition"
-            >
-              Generate Link
-            </button>
-          </div>
-
-          {/* Generated Link */}
-          {generatedLink && (
-            <div className="mt-4 p-4 bg-rose-50 rounded-xl border border-rose-200">
-              <p className="text-sm text-gray-600 mb-2">Shareable Link:</p>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  readOnly
-                  value={generatedLink}
-                  className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                />
-                <button
-                  onClick={copyLink}
-                  className="bg-gray-800 text-white px-4 rounded-lg text-sm"
-                >
-                  Copy
-                </button>
+          <p className="inv-note">Saved in this browser only. Export a CSV to keep a copy.</p>
+          {shown.map((g) => (
+            <div className="inv-guest" key={`${g.name}|${g.address}`}>
+              <div>
+                <strong>{g.name}</strong>
+                <span>{g.address}</span>
+              </div>
+              <div className="inv-row">
+                <button className="inv-small" disabled={!!busy} onClick={() => download(g)}>{busy === g.name ? "..." : "PDF"}</button>
+                <button className="inv-small" onClick={() => copyLink(g)}>Link</button>
+                <button className="inv-small" onClick={() => sendWhatsApp(g)}>WhatsApp</button>
+                <button className="inv-small" aria-label={`Delete ${g.name}`} onClick={() => window.confirm(`Delete ${g.name}?`) && setGuests((old) => old.filter((x) => x !== g))}>✕</button>
               </div>
             </div>
-          )}
+          ))}
         </div>
       </div>
-
-      {/* Hidden card for PDF generation */}
-      <div className="fixed -left-[9999px] top-0 pointer-events-none">
-        <div ref={cardRef}>
-          <WeddingCard name={name || "Guest"} address={address} showDownload={false} />
-        </div>
-      </div>
-    </div>
+      {toast && <div className="inv-toast" role="status">{toast}</div>}
+    </main>
   );
 }
