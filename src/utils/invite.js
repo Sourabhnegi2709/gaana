@@ -44,7 +44,7 @@ export function downloadFile(content, type, fileName) {
 }
 
 export function downloadIcs() {
-  const esc = (s) => s.replace(/[\;,]/g, "\\$&");
+  const esc = (s) => s.replace(/[;,]/g, "\\$&");
   const ics = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Wedding Invitation//HI", "BEGIN:VEVENT",
     `UID:wedding-${stamp(start)}@invite`, `DTSTAMP:${stamp(new Date())}`,

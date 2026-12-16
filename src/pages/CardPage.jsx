@@ -6,11 +6,14 @@ import { artworkPages, downloadInvitationPdf, shareInvitationPdf } from "../util
 import { downloadIcs, googleCalendarUrl, inviteLink, mapUrl, rsvpUrl, whatsappUrl } from "../utils/invite";
 
 function Countdown() {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(null);
   useEffect(() => {
+    setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  if (now === null) return <p className="inv-heading">शुभ घड़ी में बस</p>;
 
   const left = Math.floor((new Date(W.startsAt) - now) / 1000);
   if (left <= 0) return <p className="inv-heading">शुभ घड़ी आ गई है! 🎉</p>;
