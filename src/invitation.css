@@ -20,6 +20,7 @@ body { margin: 0; }
 .inv-to { position: absolute; left: 12px; right: 12px; bottom: 16px; text-align: center; color: #ffe9bd; font: 24px "Rozha One", serif; overflow-wrap: anywhere; }
 .inv-to small { display: block; font: 14px "Mukta", sans-serif; opacity: .75; }
 .inv-hint { margin-top: 28px; letter-spacing: .03em; animation: inv-pulse 2s infinite; z-index: 1; }
+.inv-home-admin { position: relative; z-index: 1; width: min(320px, 92vw); margin-top: 12px; flex: 0 0 auto; }
 @keyframes inv-float { 50% { transform: translateY(-10px); } }
 @keyframes inv-pulse { 50% { opacity: .45; } }
 

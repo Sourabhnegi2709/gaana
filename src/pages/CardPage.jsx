@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import WeddingCard from "../components/WeddingCard";
 import { WEDDING_DETAILS as W } from "../constants";
 import { downloadInvitationPdf, shareInvitationPdf } from "../utils/createInvitationPdf";
@@ -89,6 +89,9 @@ export default function CardPage() {
           </span>
         </button>
         <p className="inv-hint">निमंत्रण खोलने के लिए छुएँ</p>
+        <Link className="inv-btn gold inv-home-admin" to="/admin">
+          निमंत्रण बनाएँ
+        </Link>
       </main>
     );
   }
