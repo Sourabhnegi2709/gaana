@@ -1,44 +1,20 @@
 import jsPDF from "jspdf";
-import detailsPage from "../assets/1.jpeg";
-import invitationPage from "../assets/2.jpeg";
-import portraitPage from "../assets/3.jpeg";
 import { drawCard, loadCardFonts, CARD_W } from "./drawCard";
-
-export const artworkPages = [detailsPage, invitationPage, portraitPage];
 
 const PAGE_W = 210; // mm
 const PRINT_PIXELS = 2480; // A4 width at 300 dpi
 
-async function loadArtwork(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Failed to load invitation page: ${url}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }), {
-    imageOrientation: "none",
-  });
-  const size = { bytes, width: bitmap.width, height: bitmap.height };
-  bitmap.close();
-  return size;
-}
-
-function addPage(pdf, width, height) {
-  pdf.addPage([PAGE_W, height], height >= PAGE_W ? "portrait" : "landscape");
-}
-
 export async function createInvitationPdf(guest) {
   await loadCardFonts(`${guest.name} ${guest.address || ""}`);
-  const card = drawCard(document.createElement("canvas"), guest, PRINT_PIXELS / CARD_W);
-
-  const cardHeight = (PAGE_W * card.height) / card.width;
-  const pdf = new jsPDF({ unit: "mm", format: [PAGE_W, cardHeight], compress: true });
-  pdf.addImage(card.toDataURL("image/png"), "PNG", 0, 0, PAGE_W, cardHeight, undefined, "FAST");
-
-  // The original JPEG bytes go straight into the PDF (no re-compression),
-  // and each page takes the picture's own shape (no white borders, no stretching).
-  for (const art of await Promise.all(artworkPages.map(loadArtwork))) {
-    const height = (PAGE_W * art.height) / art.width;
-    addPage(pdf, PAGE_W, height);
-    pdf.addImage(art.bytes, "JPEG", 0, 0, PAGE_W, height);
+  const scale = PRINT_PIXELS / CARD_W;
+  let pdf;
+  // 3 pages: cover (guest name), invitation details, programme
+  for (let page = 0; page < 3; page++) {
+    const card = drawCard(document.createElement("canvas"), guest, scale, page);
+    const cardHeight = (PAGE_W * card.height) / card.width;
+    if (page === 0) pdf = new jsPDF({ unit: "mm", format: [PAGE_W, cardHeight], compress: true });
+    else pdf.addPage([PAGE_W, cardHeight]);
+    pdf.addImage(card.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, PAGE_W, cardHeight, undefined, "FAST");
   }
   return pdf;
 }

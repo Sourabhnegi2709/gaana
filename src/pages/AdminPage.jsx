@@ -2,45 +2,20 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import WeddingCard from "../components/WeddingCard";
 import { ADMIN_PASSWORD } from "../constants";
-import { artworkPages, downloadInvitationPdf } from "../utils/createInvitationPdf";
+import { downloadInvitationPdf } from "../utils/createInvitationPdf";
 import { copyText, downloadFile, inviteLink, whatsappUrl } from "../utils/invite";
 
 const STORE = "wedding-guests";
 
 function loadGuests() {
   try {
-    return JSON.parse(localStorage.getItem(STORE)) || [];
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    return Array.isArray(saved)
+      ? saved.filter((guest) => guest && typeof guest.name === "string")
+      : [];
   } catch {
     return [];
   }
-}
-
-// Shows each artwork's real size, so blurry source images are easy to spot
-function ArtworkCheck() {
-  const [sizes, setSizes] = useState({});
-  return (
-    <div className="inv-check">
-      {artworkPages.map((src, i) => {
-        const s = sizes[i];
-        return (
-          <figure key={src}>
-            <img
-              src={src}
-              alt={`Artwork ${i + 1}`}
-              onLoad={({ target }) =>
-                setSizes((old) => ({ ...old, [i]: [target.naturalWidth, target.naturalHeight] }))
-              }
-            />
-            <figcaption>
-              {i + 1}.jpeg {s && `${s[0]}×${s[1]}`}
-              <br />
-              {s && (Math.min(...s) >= 1600 ? "✅ Sharp" : "⚠️ Low for print")}
-            </figcaption>
-          </figure>
-        );
-      })}
-    </div>
-  );
 }
 
 export default function AdminPage() {
@@ -180,8 +155,6 @@ export default function AdminPage() {
           <textarea rows={4} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={"One per line:  Name | Address\nश्री रमेश जोशी | देहरादून\nMr. & Mrs. Verma"} />
           <button className="inv-btn solid" onClick={addBulk} disabled={!bulk.trim()}>Add to list</button>
 
-          <h3>Photo quality</h3>
-          <ArtworkCheck />
         </div>
 
         <div>

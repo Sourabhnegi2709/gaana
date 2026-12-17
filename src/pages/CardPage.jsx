@@ -2,18 +2,15 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import WeddingCard from "../components/WeddingCard";
 import { WEDDING_DETAILS as W } from "../constants";
-import { artworkPages, downloadInvitationPdf, shareInvitationPdf } from "../utils/createInvitationPdf";
+import { downloadInvitationPdf, shareInvitationPdf } from "../utils/createInvitationPdf";
 import { downloadIcs, googleCalendarUrl, inviteLink, mapUrl, rsvpUrl, whatsappUrl } from "../utils/invite";
 
 function Countdown() {
-  const [now, setNow] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-
-  if (now === null) return <p className="inv-heading">शुभ घड़ी में बस</p>;
 
   const left = Math.floor((new Date(W.startsAt) - now) / 1000);
   if (left <= 0) return <p className="inv-heading">शुभ घड़ी आ गई है! 🎉</p>;
@@ -53,41 +50,6 @@ function Petals() {
         />
       ))}
     </div>
-  );
-}
-
-function Gallery() {
-  const [open, setOpen] = useState(null);
-
-  useEffect(() => {
-    if (open === null) return;
-    const onKey = (e) => {
-      const n = artworkPages.length;
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") setOpen((i) => (i + 1) % n);
-      if (e.key === "ArrowLeft") setOpen((i) => (i + n - 1) % n);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  return (
-    <section className="inv-section">
-      <p className="inv-heading">हमारी झलकियाँ</p>
-      <div className="inv-gallery">
-        {artworkPages.map((src, i) => (
-          <button key={src} onClick={() => setOpen(i)} aria-label={`Open photo ${i + 1}`}>
-            <img src={src} alt="" loading="lazy" />
-          </button>
-        ))}
-      </div>
-      {open !== null && (
-        <div className="inv-lightbox" role="dialog" aria-modal="true" onClick={() => setOpen(null)}>
-          <img src={artworkPages[open]} alt={`Photo ${open + 1}`} />
-          <button aria-label="Close" autoFocus>×</button>
-        </div>
-      )}
-    </section>
   );
 }
 
@@ -162,8 +124,6 @@ export default function CardPage() {
             <button className="inv-btn" onClick={downloadIcs}>फ़ोन कैलेंडर</button>
           </div>
         </section>
-
-        <Gallery />
 
         {W.rsvpPhone && (
           <section className="inv-section">
