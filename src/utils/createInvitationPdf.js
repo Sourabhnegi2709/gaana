@@ -1,16 +1,18 @@
 import jsPDF from "jspdf";
 import { drawCard, loadCardFonts, CARD_W } from "./drawCard";
+import { toHindiName } from "./transliterateHindi";
 
 const PAGE_W = 210; // mm
 const PRINT_PIXELS = 2480; // A4 width at 300 dpi
 
 export async function createInvitationPdf(guest) {
-  await loadCardFonts(`${guest.name} ${guest.address || ""}`);
+  const pdfGuest = { ...guest, name: toHindiName(guest.name) };
+  await loadCardFonts(`${pdfGuest.name} ${pdfGuest.address || ""}`);
   const scale = PRINT_PIXELS / CARD_W;
   let pdf;
   // 3 pages: cover (guest name), invitation details, programme
   for (let page = 0; page < 3; page++) {
-    const card = drawCard(document.createElement("canvas"), guest, scale, page);
+    const card = drawCard(document.createElement("canvas"), pdfGuest, scale, page);
     const cardHeight = (PAGE_W * card.height) / card.width;
     if (page === 0) pdf = new jsPDF({ unit: "mm", format: [PAGE_W, cardHeight], compress: true });
     else pdf.addPage([PAGE_W, cardHeight]);

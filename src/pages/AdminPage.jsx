@@ -4,6 +4,7 @@ import WeddingCard from "../components/WeddingCard";
 import { ADMIN_PASSWORD } from "../constants";
 import { downloadInvitationPdf } from "../utils/createInvitationPdf";
 import { copyText, downloadFile, inviteLink, whatsappUrl } from "../utils/invite";
+import { toHindiName } from "../utils/transliterateHindi";
 
 const STORE = "wedding-guests";
 
@@ -140,6 +141,7 @@ export default function AdminPage() {
           <label>Guest Name *
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. श्री एवं श्रीमती शर्मा" maxLength={60} />
           </label>
+          <p className="inv-note">English names are converted phonetically to Hindi in the invitation. For exact spelling, enter the name in Hindi.</p>
           <label>Address
             <textarea rows={3} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House No, Street, City, Pincode" maxLength={160} />
           </label>
@@ -158,7 +160,7 @@ export default function AdminPage() {
         </div>
 
         <div>
-          <WeddingCard name={name || "Guest"} address={address} />
+          <WeddingCard name={name ? toHindiName(name) : "Guest"} address={address} />
         </div>
 
         <div className="inv-panel inv-full">

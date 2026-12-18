@@ -4,6 +4,7 @@ import WeddingCard from "../components/WeddingCard";
 import { WEDDING_DETAILS as W } from "../constants";
 import { downloadInvitationPdf, shareInvitationPdf } from "../utils/createInvitationPdf";
 import { downloadIcs, googleCalendarUrl, inviteLink, mapUrl, rsvpUrl, whatsappUrl } from "../utils/invite";
+import { toHindiName } from "../utils/transliterateHindi";
 
 function Countdown() {
   const [now, setNow] = useState(() => Date.now());
@@ -55,7 +56,7 @@ function Petals() {
 
 export default function CardPage() {
   const [searchParams] = useSearchParams();
-  const name = searchParams.get("name")?.trim() || "Guest";
+  const name = toHindiName(searchParams.get("name")?.trim() || "Guest");
   const address = searchParams.get("address") || "";
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState("");
