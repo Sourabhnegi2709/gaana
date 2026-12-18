@@ -17,6 +17,7 @@ export function whatsappUrl(name, link, phone = "") {
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 }
 
+
 export function rsvpUrl(name, coming) {
   const text = coming
     ? `नमस्ते, मैं ${name} विवाह में अवश्य आऊँगा/आऊँगी। 🎉`

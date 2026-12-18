@@ -112,6 +112,9 @@ export default function CardPage() {
           <a className="inv-btn" href={whatsappUrl(name, inviteLink(name, address))} target="_blank" rel="noreferrer">
             WhatsApp पर भेजें
           </a>
+          <Link className="inv-btn gold inv-home-admin" to="/admin">
+          निमंत्रण बनाएँ
+        </Link>
         </div>
 
         <section className="inv-section">
@@ -128,7 +131,7 @@ export default function CardPage() {
           </div>
         </section>
 
-        {W.rsvpPhone && (
+        {/* {W.rsvpPhone && (
           <section className="inv-section">
             <p className="inv-heading">क्या आप आएँगे?</p>
             <div className="inv-actions">
@@ -136,7 +139,7 @@ export default function CardPage() {
               <a className="inv-btn" href={rsvpUrl(name, false)} target="_blank" rel="noreferrer">नहीं आ पाएँगे</a>
             </div>
           </section>
-        )}
+        )} */}
       </div>
     </main>
   );
